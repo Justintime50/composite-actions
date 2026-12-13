@@ -1,0 +1,128 @@
+name: build
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run actionlint
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+  shell-lint:
+    uses: ./.github/workflows/shell-lint.yml
+  bootstrap-python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.12', '3.13', '3.14', '3.15']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./bootstrap-python
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Verify tooling
+        run: |
+          python --version | grep -F "Python ${{ matrix.python-version }}."
+          just --version
+          uv --version
+  bootstrap-python-default:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./bootstrap-python
+      - name: Verify default Python
+        run: python --version | grep -F "Python 3.15."
+  bootstrap-node:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./bootstrap-node
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Verify Node
+        run: node --version | grep -F "v${{ matrix.node-version }}."
+  bootstrap-node-default:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./bootstrap-node
+      - name: Verify default Node
+        run: node --version | grep -F "v24."
+  bootstrap-php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./bootstrap-php
+      - name: Verify tooling
+        run: |
+          php --version | grep -F "PHP 8.5."
+          node --version | grep -F "v24."
+          just --version
+          docker network inspect traefik > /dev/null
+  # Docker actions are only smoke tested with inputs they must reject so nothing is ever pushed
+  docker-actions-reject-bad-input:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Private image without a registry URL
+        id: private-no-registry
+        continue-on-error: true
+        uses: ./publish-private-image
+        with:
+          registry_url: ''
+          username: test
+          password: test
+          image_name: test/test
+          image_tag: test
+      - name: Private image with an unresolved tag
+        id: private-bad-tag
+        continue-on-error: true
+        uses: ./publish-private-image
+        with:
+          registry_url: localhost:5000
+          username: test
+          password: test
+          image_name: test/test
+          image_tag: '${GITHUB_SHA}'
+      - name: Public image with an unresolved tag
+        id: public-bad-tag
+        continue-on-error: true
+        uses: ./publish-public-image
+        with:
+          username: test
+          password: test
+          image_name: test/test
+          image_tag: '${GITHUB_SHA}'
+      - name: Verify each call was rejected
+        run: |
+          for outcome in "$PRIVATE_NO_REGISTRY" "$PRIVATE_BAD_TAG" "$PUBLIC_BAD_TAG"; do
+            if [ "$outcome" != "failure" ]; then
+              echo "::error::Expected the action to reject its input, got '$outcome'"
+              exit 1
+            fi
+          done
+        env:
+          PRIVATE_NO_REGISTRY: ${{ steps.private-no-registry.outcome }}
+          PRIVATE_BAD_TAG: ${{ steps.private-bad-tag.outcome }}
+          PUBLIC_BAD_TAG: ${{ steps.public-bad-tag.outcome }}
