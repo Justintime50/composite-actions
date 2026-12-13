@@ -23,16 +23,25 @@ runs:
     - uses: docker/setup-buildx-action@v4
     - name: Sign into Docker Registry
       shell: bash
-      run: echo "${{ inputs.password }}" | docker login -u ${{ inputs.username }} --password-stdin
+      run: printf '%s' "$PASSWORD" | docker login -u "$USERNAME" --password-stdin
+      env:
+        PASSWORD: ${{ inputs.password }}
+        USERNAME: ${{ inputs.username }}
     - name: Build Docker image
       shell: bash
       run: |
         docker buildx build --push \
-          -t ${{ inputs.image_name }}:${{ inputs.image_tag }} \
+          -t "$IMAGE_NAME:$IMAGE_TAG" \
           --build-arg PROD=true \
           --platform linux/amd64,linux/arm64 \
           .
+      env:
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
     - name: Print published tag
       shell: bash
       run: |
-        echo "Published image: ${{ inputs.image_name }}:${{ inputs.image_tag }}"
+        echo "Published image: $IMAGE_NAME:$IMAGE_TAG"
+      env:
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
