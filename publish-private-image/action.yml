@@ -3,8 +3,8 @@ description: Publish a Docker image to my private Docker registry
 
 inputs:
   registry_url:
-    description: 'Docker registry URL (e.g. registry.example.com)'
-    required: true
+    description: 'Docker registry URL (e.g. docker.io)'
+    required: false
   username:
     description: 'Docker registry username'
     required: true
@@ -15,71 +15,29 @@ inputs:
     description: 'Docker image name (e.g. justintime50/justinpaulhammond)'
     required: true
   image_tag:
-    description: 'Docker image tag, already resolved (e.g. ${{ github.sha }})'
+    description: 'Docker image tag (e.g. ${GITHUB_SHA})'
     required: true
-  build-args:
-    description: 'Docker build args, one KEY=VALUE per line'
-    required: false
-    default: 'PROD=true'
 
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      shell: bash
-      run: |
-        if [ -z "$REGISTRY_URL" ]; then
-          echo "::error::registry_url is required"
-          exit 1
-        fi
-        if [[ "$IMAGE_TAG" == *'$'* ]]; then
-          echo "::error::image_tag must be a resolved value (e.g. ${{ github.sha }}), got '$IMAGE_TAG'"
-          exit 1
-        fi
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
     - uses: actions/checkout@v7
     - uses: docker/setup-qemu-action@v4
     - name: Sign into Docker Registry
       shell: bash
-      run: printf '%s' "$DOCKER_PASSWORD" | docker login "$REGISTRY_URL" -u "$DOCKER_USERNAME" --password-stdin
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        DOCKER_USERNAME: ${{ inputs.username }}
-        DOCKER_PASSWORD: ${{ inputs.password }}
+      run: echo "${{ inputs.password }}" | docker login ${{ inputs.registry_url }} -u ${{ inputs.username }} --password-stdin
     - name: Build Docker image
       shell: bash
       run: |
-        build_args=()
-        while IFS= read -r arg; do
-          if [ -n "$arg" ]; then
-            build_args+=(--build-arg "$arg")
-          fi
-        done <<< "$BUILD_ARGS"
-
         docker build \
-          -t "${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}" \
-          "${build_args[@]}" \
+          -t ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }} \
+          --build-arg PROD=true \
           --platform linux/amd64 \
           .
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
-        BUILD_ARGS: ${{ inputs.build-args }}
     - name: Push image to Registry
       shell: bash
-      run: docker push "${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
+      run: docker push ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
     - name: Print published tag
       shell: bash
       run: |
-        echo "Published image: ${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
+        echo "Published image: ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}"
