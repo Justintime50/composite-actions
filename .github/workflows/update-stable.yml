@@ -1,9 +1,22 @@
 name: update-stable
 
+# Moves the floating major tag to a release. Releases are consumed as `@v1`:
+#   - `v0.x.y` releases map to `v1` (pre-1.0 releases have always been consumed as `@v1`)
+#   - `v1.x.y` maps to `v1`, `v2.x.y` maps to `v2`, and so on
+# Prereleases never move the floating tag. To re-point it by hand, run the workflow with an existing release tag.
+
 on:
   release:
-    types: [published]
-  workflow_dispatch: ~
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to point the floating major tag at (e.g. v0.6.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   update-stable:
@@ -14,7 +27,26 @@ jobs:
           fetch-depth: '0'
       - name: Update stable git tag
         run: |
-          git tag --force $STABLE_TAG ${GITHUB_REF##*/}
-          git push origin --force $STABLE_TAG
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$RELEASE_TAG' is not a release tag like v1.2.3"
+            exit 1
+          fi
+
+          if ! git rev-parse --verify --quiet "refs/tags/${RELEASE_TAG}^{commit}" > /dev/null; then
+            echo "::error::Tag '$RELEASE_TAG' does not exist"
+            exit 1
+          fi
+
+          major="${RELEASE_TAG#v}"
+          major="${major%%.*}"
+          if [ "$major" = "0" ]; then
+            STABLE_TAG="v1"
+          else
+            STABLE_TAG="v$major"
+          fi
+
+          git tag --force "$STABLE_TAG" "${RELEASE_TAG}^{commit}"
+          git push origin --force "refs/tags/$STABLE_TAG"
+          echo "Moved $STABLE_TAG to $RELEASE_TAG"
         env:
-          STABLE_TAG: v1
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
