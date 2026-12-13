@@ -14,14 +14,14 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - uses: shivammathur/setup-php@v2
       with:
         php-version: ${{ inputs.php-version }}
         coverage: xdebug
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: ${{ inputs.node-version }}
-    - uses: extractions/setup-just@v3
+    - uses: extractions/setup-just@v4
     - run: docker network create traefik
       shell: bash

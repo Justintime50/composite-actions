@@ -5,14 +5,14 @@ inputs:
   python-version:
     description: The Python version to use to bootstrap the action with.
     required: false
-    default: '3.14'
+    default: '3.15'
 
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v6
-    - uses: actions/setup-python@v6
+    - uses: actions/checkout@v7
+    - uses: actions/setup-python@v7
       with:
         python-version: ${{ inputs.python-version }}
-    - uses: extractions/setup-just@v3
-    - uses: astral-sh/setup-uv@v7
+    - uses: extractions/setup-just@v4
+    - uses: astral-sh/setup-uv@v10.4.2

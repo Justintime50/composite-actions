@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## v0.6.0 (2026-12-12)
+
+- BREAKING: Bump `bootstrap-python` default Python version from `3.14` to `3.15`
+- Bump internal GitHub Actions to latest major versions (`checkout` v7, `setup-python` v7, `setup-node` v7, `setup-just` v4, `setup-qemu-action` v4, `setup-buildx-action` v4, `setup-uv` v10.4.2)
+- Add `actionlint` CI
+- Only move the stable tag for non-prerelease releases, drop `workflow_dispatch`, and set `contents: write` on `update-stable`
+
 ## v0.5.0 (2026-01-13)
 
 - Split `publish-docker` into `publish-private-image` and `publish-public-image`
