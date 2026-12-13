@@ -1,0 +1,34 @@
+name: shell-lint
+
+# Reusable workflow that lints shell scripts with `shellcheck` and `shfmt`.
+# Call it from a job: `uses: justintime50/composite-actions/.github/workflows/shell-lint.yml@v1`
+
+on:
+  workflow_call:
+    inputs:
+      shfmt_opts:
+        description: Options passed to `shfmt`
+        required: false
+        type: string
+        default: '-i 4 -d'
+      shellcheck_opts:
+        description: Options passed to `shellcheck` (e.g. `-s bash`)
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  sh-checker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run sh-checker
+        uses: luizm/action-sh-checker@883217215b11c1fabbf00eb1a9a041f62d74c744 # v0.10.0
+        env:
+          SHFMT_OPTS: ${{ inputs.shfmt_opts }}
+          SHELLCHECK_OPTS: ${{ inputs.shellcheck_opts }}

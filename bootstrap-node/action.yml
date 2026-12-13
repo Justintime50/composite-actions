@@ -1,0 +1,27 @@
+name: Bootstrap Node Actions
+description: Checkout project, install Node
+
+inputs:
+  node-version:
+    description: The Node version to use to bootstrap the action with.
+    required: false
+    default: '24'
+  registry-url:
+    description: Optional npm registry URL to set up for auth (e.g. https://registry.npmjs.org when publishing).
+    required: false
+    default: ''
+  submodules:
+    description: Whether to checkout submodules (`true`, `recursive` or `false`).
+    required: false
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: ${{ inputs.submodules }}
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        registry-url: ${{ inputs.registry-url }}
