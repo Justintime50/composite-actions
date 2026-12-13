@@ -4,7 +4,7 @@ description: Publish a Docker image to my private Docker registry
 inputs:
   registry_url:
     description: 'Docker registry URL (e.g. docker.io)'
-    required: true
+    required: false
   username:
     description: 'Docker registry username'
     required: true
@@ -15,7 +15,7 @@ inputs:
     description: 'Docker image name (e.g. justintime50/justinpaulhammond)'
     required: true
   image_tag:
-    description: 'Docker image tag (e.g. the commit SHA)'
+    description: 'Docker image tag (e.g. ${GITHUB_SHA})'
     required: true
 
 runs:
@@ -25,35 +25,19 @@ runs:
     - uses: docker/setup-qemu-action@v4
     - name: Sign into Docker Registry
       shell: bash
-      run: printf '%s' "$PASSWORD" | docker login "$REGISTRY_URL" -u "$USERNAME" --password-stdin
-      env:
-        PASSWORD: ${{ inputs.password }}
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        USERNAME: ${{ inputs.username }}
+      run: echo "${{ inputs.password }}" | docker login ${{ inputs.registry_url }} -u ${{ inputs.username }} --password-stdin
     - name: Build Docker image
       shell: bash
       run: |
         docker build \
-          -t "$REGISTRY_URL/$IMAGE_NAME:$IMAGE_TAG" \
+          -t ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }} \
           --build-arg PROD=true \
           --platform linux/amd64 \
           .
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
     - name: Push image to Registry
       shell: bash
-      run: docker push "$REGISTRY_URL/$IMAGE_NAME:$IMAGE_TAG"
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
+      run: docker push ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
     - name: Print published tag
       shell: bash
       run: |
-        echo "Published image: $REGISTRY_URL/$IMAGE_NAME:$IMAGE_TAG"
-      env:
-        REGISTRY_URL: ${{ inputs.registry_url }}
-        IMAGE_NAME: ${{ inputs.image_name }}
-        IMAGE_TAG: ${{ inputs.image_tag }}
+        echo "Published image: ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}"
