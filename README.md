@@ -18,6 +18,14 @@ Checks out the repo, sets up `qemu`/`buildx`, signs into Docker, builds image, a
 - uses: justintime50/composite-actions/publish-public-image@v1
 ```
 
+### Node
+
+Checks out the repo and installs Node (use `node-version` input, and `registry-url` input for npm publishing).
+
+```yml
+- uses: justintime50/composite-actions/bootstrap-node@v1
+```
+
 ### PHP
 
 Checks out the repo, installs PHP (use `php-version` input), installs Node (use `node-version` input), installs `just`, and sets up a `traefik` Docker network.
@@ -32,4 +40,13 @@ Checks out the repo, install Python (use `python-version` input), installs `just
 
 ```yml
 - uses: justintime50/composite-actions/bootstrap-python@v1
+```
+
+### Shell Lint
+
+Checks out the repo and runs `luizm/action-sh-checker` (use `shellcheck-opts` input to pass `SHELLCHECK_OPTS`).
+
+```yml
+sh-checker:
+  uses: justintime50/composite-actions/.github/workflows/shell-lint.yml@v1
 ```

@@ -1,0 +1,23 @@
+name: Shell Lint
+
+on:
+  workflow_call:
+    inputs:
+      shellcheck-opts:
+        description: Options passed to shellcheck via SHELLCHECK_OPTS.
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  sh-checker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: luizm/action-sh-checker@master
+        env:
+          SHFMT_OPTS: -i 4 -d
+          SHELLCHECK_OPTS: ${{ inputs.shellcheck-opts }}
