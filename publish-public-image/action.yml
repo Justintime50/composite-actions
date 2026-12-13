@@ -12,27 +12,62 @@ inputs:
     description: 'Docker image name (e.g. justintime50/glass)'
     required: true
   image_tag:
-    description: 'Docker image tag (e.g. 1.2.0)'
+    description: 'Docker image tag, already resolved (e.g. 1.2.0)'
     required: true
+  platforms:
+    description: 'Comma-separated platforms to build for'
+    required: false
+    default: 'linux/amd64,linux/arm64'
+  build-args:
+    description: 'Docker build args, one KEY=VALUE per line'
+    required: false
+    default: 'PROD=true'
 
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      shell: bash
+      run: |
+        if [[ "$IMAGE_TAG" == *'$'* ]]; then
+          echo "::error::image_tag must be a resolved value (e.g. 1.2.0), got '$IMAGE_TAG'"
+          exit 1
+        fi
+      env:
+        IMAGE_TAG: ${{ inputs.image_tag }}
     - uses: actions/checkout@v7
     - uses: docker/setup-qemu-action@v4
     - uses: docker/setup-buildx-action@v4
     - name: Sign into Docker Registry
       shell: bash
-      run: echo "${{ inputs.password }}" | docker login -u ${{ inputs.username }} --password-stdin
+      run: printf '%s' "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+      env:
+        DOCKER_USERNAME: ${{ inputs.username }}
+        DOCKER_PASSWORD: ${{ inputs.password }}
     - name: Build Docker image
       shell: bash
       run: |
+        build_args=()
+        while IFS= read -r arg; do
+          if [ -n "$arg" ]; then
+            build_args+=(--build-arg "$arg")
+          fi
+        done <<< "$BUILD_ARGS"
+
         docker buildx build --push \
-          -t ${{ inputs.image_name }}:${{ inputs.image_tag }} \
-          --build-arg PROD=true \
-          --platform linux/amd64,linux/arm64 \
+          -t "${IMAGE_NAME}:${IMAGE_TAG}" \
+          "${build_args[@]}" \
+          --platform "$PLATFORMS" \
           .
+      env:
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
+        PLATFORMS: ${{ inputs.platforms }}
+        BUILD_ARGS: ${{ inputs.build-args }}
     - name: Print published tag
       shell: bash
       run: |
-        echo "Published image: ${{ inputs.image_name }}:${{ inputs.image_tag }}"
+        echo "Published image: ${IMAGE_NAME}:${IMAGE_TAG}"
+      env:
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
