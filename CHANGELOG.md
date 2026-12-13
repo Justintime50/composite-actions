@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## v0.7.0 (2026-12-13)
+
+- Add `bootstrap-node` composite action
+- Add `shell-lint` reusable workflow
+
 ## v0.6.0 (2026-12-12)
 
 - BREAKING: Bump `bootstrap-python` default Python version from `3.14` to `3.15`
