@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: luizm/action-sh-checker@master
+      - uses: luizm/action-sh-checker@v0.10.0
         env:
           SHFMT_OPTS: -i 4 -d
           SHELLCHECK_OPTS: ${{ inputs.shellcheck-opts }}

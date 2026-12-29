@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.7.1 (2026-12-28)
+
+- Fixes the README Docker examples, which omitted required inputs, and documents the inputs and defaults for each action and the shell lint workflow
+- Pins the `shell-lint` workflow to `luizm/action-sh-checker@v0.10.0` instead of `master`
+- Adds a manual trigger for the `build` workflow
+
 ## v0.7.0 (2026-12-13)
 
 - Add `bootstrap-node` composite action
