@@ -35,6 +35,14 @@ Both actions insert their inputs directly into bash, so `image_tag` can use shel
     image_tag: ${{ github.sha }}
 ```
 
+### Go
+
+Checks out the repo, installs Go (use `go-version` input), and installs `just`. Defaults are in [`bootstrap-go/action.yml`](bootstrap-go/action.yml).
+
+```yml
+- uses: justintime50/composite-actions/bootstrap-go@v1
+```
+
 ### Node
 
 Checks out the repo and installs Node (use `node-version` input, and `registry-url` input for npm publishing). Defaults are in [`bootstrap-node/action.yml`](bootstrap-node/action.yml).
