@@ -1,5 +1,5 @@
 name: Bootstrap Node Actions
-description: Checkout project, install Node
+description: Checkout project, install Node, install tooling
 
 inputs:
   node-version:
@@ -21,3 +21,4 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         registry-url: ${{ inputs.registry-url }}
+    - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0

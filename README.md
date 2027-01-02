@@ -45,7 +45,7 @@ Checks out the repo, installs Go (use `go-version` input), and installs `just`. 
 
 ### Node
 
-Checks out the repo and installs Node (use `node-version` input, and `registry-url` input for npm publishing). Defaults are in [`bootstrap-node/action.yml`](bootstrap-node/action.yml).
+Checks out the repo, installs Node (use `node-version` input, and `registry-url` input for npm publishing), and installs `just`. Defaults are in [`bootstrap-node/action.yml`](bootstrap-node/action.yml).
 
 ```yml
 - uses: justintime50/composite-actions/bootstrap-node@v1
