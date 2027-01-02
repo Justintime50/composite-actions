@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.8.0 (2027-01-02)
+
+- Add `bootstrap-go` composite action
+
 ## v0.7.2 (2027-01-02)
 
 - Pins all upstream GitHub Actions across composite actions and reusable workflows to full 40-character commit SHAs with exact version tag comments
