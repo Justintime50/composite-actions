@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## v0.7.2 (2027-01-02)
+
+- Pins all upstream GitHub Actions across composite actions and reusable workflows to full 40-character commit SHAs with exact version tag comments
+- Sets `persist-credentials: false` on `actions/checkout` in composite actions and `shell-lint`
+- Passes inputs via `env:` instead of inline `${{ inputs.* }}` interpolation in `publish-private-image` and `publish-public-image` to prevent shell injection
+
 ## v0.7.1 (2026-12-28)
 
 - Fixes the README Docker examples, which omitted required inputs, and documents the inputs and defaults for each action and the shell lint workflow
