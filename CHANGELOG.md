@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## v0.9.0 (2027-01-02)
+
+- Add `setup-just` to `bootstrap-node` action
+
 ## v0.8.0 (2027-01-02)
 
 - Add `bootstrap-go` composite action
