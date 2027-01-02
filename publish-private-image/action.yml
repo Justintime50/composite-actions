@@ -21,23 +21,41 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v7
-    - uses: docker/setup-qemu-action@v4
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
     - name: Sign into Docker Registry
       shell: bash
-      run: echo "${{ inputs.password }}" | docker login ${{ inputs.registry_url }} -u ${{ inputs.username }} --password-stdin
+      env:
+        REGISTRY_URL: ${{ inputs.registry_url }}
+        DOCKER_USERNAME: ${{ inputs.username }}
+        DOCKER_PASSWORD: ${{ inputs.password }}
+      run: printf '%s\n' "$DOCKER_PASSWORD" | docker login ${REGISTRY_URL:+"$REGISTRY_URL"} -u "$DOCKER_USERNAME" --password-stdin
     - name: Build Docker image
       shell: bash
+      env:
+        REGISTRY_URL: ${{ inputs.registry_url }}
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
       run: |
         docker build \
-          -t ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }} \
+          -t "${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}" \
           --build-arg PROD=true \
           --platform linux/amd64 \
           .
     - name: Push image to Registry
       shell: bash
-      run: docker push ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}
+      env:
+        REGISTRY_URL: ${{ inputs.registry_url }}
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
+      run: docker push "${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
     - name: Print published tag
       shell: bash
+      env:
+        REGISTRY_URL: ${{ inputs.registry_url }}
+        IMAGE_NAME: ${{ inputs.image_name }}
+        IMAGE_TAG: ${{ inputs.image_tag }}
       run: |
-        echo "Published image: ${{ inputs.registry_url }}/${{ inputs.image_name }}:${{ inputs.image_tag }}"
+        echo "Published image: ${REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}"
